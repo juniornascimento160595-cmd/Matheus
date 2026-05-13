@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifa Solidária — Cinturão Negro Karatedo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --red: #8B0000;
+    --red-dark: #5a0000;
+    --gold: #FFD700;
+    --gold-light: #fff3a3;
+    --green: #1a7a3a;
+    --green-light: #d4edda;
+    --yellow-light: #fff8dc;
+    --gray-light: #f5f5f5;
+    --gray: #888;
+    --white: #fff;
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --border: #ddd;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #1a0000;
+    min-height: 100vh;
+    color: var(--text);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #5a0000 0%, #8B0000 50%, #5a0000 100%);
+    padding: 20px 16px 16px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,215,0,0.03) 20px, rgba(255,215,0,0.03) 40px);
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--red-dark);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  }
+  .header h1 span { color: var(--gold); }
+  .header-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 6px;
+  }
+  .header-prizes {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .prize-tag {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 8px;
+    padding: 6px 14px;
+    text-align: center;
+  }
+  .prize-tag .val { font-size: 18px; font-weight: 800; color: var(--gold); }
+  .prize-tag .lbl { font-size: 10px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: #2d0000;
+    border-bottom: 2px solid #3d0000;
+    overflow-x: auto;
+  }
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,215,0,0.5);
+    cursor: pointer;
+    border: none;
+    background: none;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    color: var(--gold);
+    border-bottom: 3px solid var(--gold);
+    background: rgba(255,215,0,0.05);
+  }
+
+  /* MAIN */
+  .main { background: #f7f2ea; min-height: calc(100vh - 200px); }
+  .screen { display: none; padding: 14px; }
+  .screen.active { display: block; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 10px 8px;
+    text-align: center;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .stat-card .num { font-size: 22px; font-weight: 800; }
+  .stat-card .lbl { font-size: 10px; color: var(--text-muted); margin-top: 1px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card.free .num { color: var(--text); }
+  .stat-card.pend .num { color: #b8860b; }
+  .stat-card.paid .num { color: var(--green); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-bar-bg { background: #e0d8c8; border-radius: 20px; height: 10px; overflow: hidden; }
+  .progress-bar-fill { background: linear-gradient(90deg, var(--green) 0%, #28a745 100%); height: 100%; border-radius: 20px; transition: width 0.5s ease; }
+  .progress-lbl { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; font-weight: 600; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .dot { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+  .dot.free { background: var(--white); border: 1.5px solid #ccc; }
+  .dot.pend { background: #fff8dc; border: 1.5px solid #b8860b; }
+  .dot.paid { background: var(--green-light); border: 1.5px solid var(--green); }
+
+  /* NUMBER GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+  .num-btn {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    border: 1.5px solid #ccc;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    background: var(--white);
+    transition: transform 0.1s, box-shadow 0.1s;
+    user-select: none;
+    font-family: 'Nunito', sans-serif;
+  }
+  .num-btn:hover { transform: scale(1.15); box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 1; position: relative; }
+  .num-btn:active { transform: scale(0.9); }
+  .num-btn.pend { background: #fff8dc; border-color: #b8860b; color: #7a5a00; }
+  .num-btn.paid { background: var(--green-light); border-color: var(--green); color: #0a3d1f; }
+  .num-btn.mine { background: #e8d5ff; border-color: #7c3aed; color: #4c1d95; }
+
+  /* PIX INFO */
+  .pix-box {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pix-icon { font-size: 28px; }
+  .pix-info { flex: 1; }
+  .pix-info .pix-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .pix-info .pix-key { font-size: 14px; font-weight: 800; color: var(--red); word-break: break-all; }
+  .copy-btn {
+    background: var(--red);
+    color: var(--gold);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    width: 100%;
+    max-width: 360px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    color: var(--red);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--red); }
+
+  .btn { width: 100%; padding: 12px; border-radius: var(--radius); font-size: 14px; font-weight: 800; cursor: pointer; border: none; margin-top: 8px; font-family: 'Nunito', sans-serif; letter-spacing: 0.5px; transition: opacity 0.2s, transform 0.1s; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--red); color: var(--gold); }
+  .btn-secondary { background: var(--gray-light); color: var(--text); }
+  .btn-success { background: var(--green); color: var(--white); }
+  .btn-danger { background: #dc3545; color: var(--white); }
+
+  /* PARTICIPANTS */
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-input {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'Nunito', sans-serif;
+    background: var(--white);
+  }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 16px; }
+
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+  .filter-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--red); color: var(--gold); border-color: var(--red); }
+
+  .p-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .p-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .p-name { font-size: 14px; font-weight: 800; }
+  .p-contact { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .p-nums { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge.pend { background: #fff8dc; color: #7a5a00; border: 1px solid #b8860b; }
+  .badge.paid { background: var(--green-light); color: #0a3d1f; border: 1px solid var(--green); }
+  .p-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+  }
+  .btn-sm.green { background: var(--green-light); color: var(--green); border-color: var(--green); }
+  .btn-sm.red { background: #fde8e8; color: #dc3545; border-color: #dc3545; }
+  .btn-sm.purple { background: #f3e8ff; color: #7c3aed; border-color: #7c3aed; }
+
+  /* SORTEAR */
+  .sortear-wrap { padding: 10px 0; }
+  .roulette-outer {
+    width: 200px;
+    height: 200px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, #8B0000, #3d0000);
+    border: 4px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    box-shadow: 0 0 30px rgba(255,215,0,0.3), inset 0 0 30px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .roulette-num-display {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 52px;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+    letter-spacing: 2px;
+  }
+  .roulette-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 4px; font-weight: 600; }
+  .eligible-count { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .sortear-btn {
+    display: block;
+    max-width: 220px;
+    margin: 0 auto 20px;
+    padding: 14px;
+    background: var(--red);
+    color: var(--gold);
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 800;
+    font-family: 'Bebas Neue', cursive;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(139,0,0,0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .sortear-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(139,0,0,0.4); }
+  .sortear-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .winner-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 3px solid var(--gold);
+    padding: 18px;
+    margin-top: 16px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(255,215,0,0.2);
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .winner-card .trophy { font-size: 40px; margin-bottom: 8px; }
+  .winner-card h4 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .winner-card .w-num { font-family: 'Bebas Neue', cursive; font-size: 36px; color: var(--red); line-height: 1; margin: 4px 0; }
+  .winner-card .w-name { font-size: 18px; font-weight: 800; }
+  .winner-card .w-contact { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ADMIN PANEL */
+  .admin-notice {
+    background: #fff8dc;
+    border: 1.5px solid #b8860b;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #7a5a00;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 16px; color: var(--text-muted); }
+  .empty .empty-icon { font-size: 40px; margin-bottom: 8px; }
+  .empty p { font-size: 13px; font-weight: 600; }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px; }
+  .spinner { width: 32px; height: 32px; border: 3px solid #eee; border-top-color: var(--red); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1a1a1a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 9999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    max-width: 90vw;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* NUM INFO IN MODAL */
+  .num-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .num-info-item { background: var(--gray-light); border-radius: 8px; padding: 8px 10px; }
+  .num-info-item .lbl { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+  .num-info-item .val { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .my-nums-banner {
+    background: linear-gradient(135deg, #f3e8ff, #ede0ff);
+    border: 1.5px solid #7c3aed;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #4c1d95;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">⭐ Rifa Solidária ⭐</div>
+  <h1>Cinturão <span>Negro</span></h1>
+  <p>DAN Karatedo · Ajude na minha graduação!</p>
+  <div class="header-prizes">
+    <div class="prize-tag"><div class="val">400</div><div class="lbl">Números</div></div>
+    <div class="prize-tag"><div class="val">R$5</div><div class="lbl">Cada</div></div>
+    <div class="prize-tag"><div class="val">R$250</div><div class="lbl">Prêmio</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showScreen('numeros',this)">🎯 Números</button>
+  <button class="tab" onclick="showScreen('meus',this)">👤 Meus</button>
+  <button class="tab" onclick="showScreen('participantes',this)">📋 Lista</button>
+  <button class="tab" onclick="showScreen('sortear',this)">🏆 Sortear</button>
+</div>
+
+<div class="main">
+
+  <!-- NÚMEROS -->
+  <div id="screen-numeros" class="screen active">
+    <div id="loading-grid" class="loading"><div class="spinner"></div>Carregando números...</div>
+    <div id="numeros-content" style="display:none">
+      <div class="stats-bar">
+        <div class="stat-card free"><div class="num" id="count-free">–</div><div class="lbl">Livres</div></div>
+        <div class="stat-card pend"><div class="num" id="count-pend">–</div><div class="lbl">Aguardando</div></div>
+        <div class="stat-card paid"><div class="num" id="count-paid">–</div><div class="lbl">Pagos ✓</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-lbl" id="progress-lbl">0% vendido</div>
+      </div>
+      <div class="pix-box">
+        <div class="pix-icon">💳</div>
+        <div class="pix-info">
+          <div class="pix-label">Chave PIX</div>
+          <div class="pix-key">matheusnaofoi@gmail.com</div>
+        </div>
+        <button class="copy-btn" onclick="copyPix()">Copiar</button>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="dot free"></div>Livre</div>
+        <div class="legend-item"><div class="dot pend"></div>Aguardando</div>
+        <div class="legend-item"><div class="dot paid"></div>Pago</div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <!-- MEUS NÚMEROS -->
+  <div id="screen-meus" class="screen">
+    <div class="section-title">Meus Números</div>
+    <div id="meus-content">
+      <div class="empty"><div class="empty-icon">🔍</div><p>Informe seu WhatsApp para ver seus números</p></div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="field"><label>Meu WhatsApp</label><input type="tel" id="my-phone-input" placeholder="(83) 99999-9999" oninput="loadMyNumbers()"></div>
+    </div>
+  </div>
+
+  <!-- PARTICIPANTES (admin) -->
+  <div id="screen-participantes" class="screen">
+    <div class="admin-notice">🔐 Esta aba é para o organizador da rifa. Confirme pagamentos aqui.</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input" placeholder="Buscar nome ou número..." oninput="renderParticipants()">
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('all',this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('pending',this)">Aguardando</button>
+      <button class="filter-btn" onclick="setFilter('paid',this)">Pagos</button>
+    </div>
+    <div id="participant-list"><div class="loading"><div class="spinner"></div>Carregando...</div></div>
+  </div>
+
+  <!-- SORTEAR -->
+  <div id="screen-sortear" class="screen">
+    <div class="sortear-wrap">
+      <p class="eligible-count" id="eligible-count">Carregando...</p>
+      <div class="roulette-outer">
+        <div class="roulette-num-display" id="roulette-num">?</div>
+        <div class="roulette-sub">número sorteado</div>
+      </div>
+      <button class="sortear-btn" id="btn-sortear" onclick="sortear()">🎯 REALIZAR SORTEIO</button>
+      <div id="winner-area"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal"><div id="modal-body"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'rifa_cinturao_negro_v1';
+let data = { numbers: {}, participants: {} };
+let currentFilter = 'all';
+let isLoading = false;
+
+// ========== STORAGE (usa window.storage se disponível, senão localStorage) ==========
+async function loadFromStorage() {
+  try {
+    if (window.storage) {
+      const result = await window.storage.get(STORAGE_KEY, true);
+      if (result && result.value) {
+        data = JSON.parse(result.value);
+      }
+    } else {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) data = JSON.parse(raw);
+    }
+  } catch(e) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) data = JSON.parse(raw);
+    } catch(e2) {}
+  }
+}
+
+async function saveToStorage() {
+  const str = JSON.stringify(data);
+  try {
+    if (window.storage) {
+      await window.storage.set(STORAGE_KEY, str, true);
+    }
+  } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, str); } catch(e) {}
+}
+
+// ========== INIT ==========
+async function init() {
+  await loadFromStorage();
+  buildGrid();
+  document.getElementById('loading-grid').style.display = 'none';
+  document.getElementById('numeros-content').style.display = 'block';
+  renderParticipants();
+  updateEligibleCount();
+  setInterval(async () => {
+    await loadFromStorage();
+    buildGrid();
+    renderParticipants();
+    updateEligibleCount();
+  }, 8000);
+}
+
+// ========== GRID ==========
+function buildGrid() {
+  const grid = document.getElementById('grid');
+  const myPhone = normalizePhone(document.getElementById('my-phone-input')?.value || '');
+  grid.innerHTML = '';
+  let free = 0, pend = 0, paid = 0;
+  for (let i = 1; i <= 400; i++) {
+    const info = data.numbers[i];
+    let cls = '';
+    if (!info) { free++; cls = ''; }
+    else if (info.paid) { paid++; cls = 'paid'; }
+    else { pend++; cls = 'pend'; }
+
+    if (info && myPhone && data.participants[info.pid]?.phone === myPhone) cls += ' mine';
+
+    const btn = document.createElement('button');
+    btn.className = 'num-btn ' + cls;
+    btn.textContent = String(i).padStart(3,'0');
+    const pName = info ? (data.participants[info.pid]?.name || '') : '';
+    btn.title = pName;
+    btn.onclick = () => handleNumClick(i);
+    grid.appendChild(btn);
+  }
+  document.getElementById('count-free').textContent = free;
+  document.getElementById('count-pend').textContent = pend;
+  document.getElementById('count-paid').textContent = paid;
+  const pct = Math.round(((pend + paid) / 400) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-lbl').textContent = pct + '% vendido (' + (pend + paid) + '/400)';
+}
+
+function handleNumClick(n) {
+  if (data.numbers[n]) showNumInfo(n);
+  else showReserveModal(n);
+}
+
+// ========== MODALS ==========
+function showNumInfo(n) {
+  const info = data.numbers[n];
+  const p = data.participants[info?.pid];
+  if (!p) return;
+  const numStr = String(n).padStart(3,'0');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">Número ${numStr}</div>
+    <div class="num-info-grid">
+      <div class="num-info-item"><div class="lbl">Participante</div><div class="val">${p.name}</div></div>
+      <div class="num-info-item"><div class="lbl">Status</div><div class="val">${info.paid ? '✅ Pago' : '⏳ Aguardando'}</div></div>
+      <div class="num-info-item"><div class="lbl">WhatsApp</div><div class="val" style="font-size:12px">${p.phone}</div></div>
+      <div class="num-info-item"><div class="lbl">PIX</div><div class="val" style="font-size:12px">${p.pix || '–'}</div></div>
+    </div>
+    ${!info.paid ? `<button class="btn btn-success" onclick="confirmPayment(${n})">✓ Confirmar Pagamento PIX</button>` : ''}
+    <button class="btn btn-danger" onclick="releaseNumber(${n})" style="margin-top:6px">Liberar número</button>
+    <button class="btn btn-secondary" onclick="closeModal()" style="margin-top:6px">Fechar</button>
+  `;
+  openModal();
+}
+
+function showReserveModal(n) {
+  const numStr = String(n).padStart(3,'0');
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-title">Reservar Número ${numStr}</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Preencha seus dados e pague R$ 5,00 via PIX</p>
+    <div class="field"><label>Nome completo *</label><input id="f-name" type="text" placeholder="Seu nome completo" autocomplete="name"></div>
+    <div class="field"><label>WhatsApp *</label><input id="f-phone" type="tel" placeholder="(83) 99999-9999" autocomplete="tel"></div>
+    <div class="field"><label>Chave PIX usada no pagamento</label><input id="f-pix" type="text" placeholder="CPF, e-mail ou celular"></div>
+    <div style="background:#fff8dc;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:12px;color:#7a5a00;font-weight:700">
+      💳 PIX: matheusnaofoi@gmail.com<br>Valor: R$ 5,00 — Após pagar, envie o comprovante!
+    </div>
+    <button class="btn btn-primary" onclick="reserveNumber(${n})">Reservar e Pagar via PIX</button>
+    <button class="btn btn-secondary" onclick="closeModal()" style="margin-top:8px">Cancelar</button>
+  `;
+  openModal();
+}
+
+async function reserveNumber(n) {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const pix = document.getElementById('f-pix').value.trim();
+  if (!name || !phone) { showToast('⚠️ Preencha nome e WhatsApp!'); return; }
+
+  await loadFromStorage();
+  if (data.numbers[n]) { showToast('⚡ Número já foi reservado!'); closeModal(); buildGrid(); return; }
+
+  const pid = Date.now().toString() + Math.random().toString(36).slice(2,6);
+  data.participants[pid] = { name, phone: normalizePhone(phone), pix, nums: [n], ts: Date.now() };
+  data.numbers[n] = { pid, paid: false };
+  await saveToStorage();
+  buildGrid();
+  renderParticipants();
+  closeModal();
+  showToast('✅ Número ' + String(n).padStart(3,'0') + ' reservado! Envie o comprovante PIX.');
+}
+
+async function confirmPayment(n) {
+  if (!data.numbers[n]) return;
+  data.numbers[n].paid = true;
+  await saveToStorage();
+  buildGrid();
+  renderParticipants();
+  closeModal();
+  showToast('✅ Pagamento confirmado!');
+}
+
+async function releaseNumber(n) {
+  if (!confirm('Liberar o número ' + String(n).padStart(3,'0') + '?')) return;
+  const info = data.numbers[n];
+  if (info && data.participants[info.pid]) {
+    data.participants[info.pid].nums = data.participants[info.pid].nums.filter(x => x !== n);
+    if (data.participants[info.pid].nums.length === 0) delete data.participants[info.pid];
+  }
+  delete data.numbers[n];
+  await saveToStorage();
+  buildGrid();
+  renderParticipants();
+  closeModal();
+  showToast('🔓 Número liberado!');
+}
+
+// ========== PARTICIPANTS ==========
+function renderParticipants() {
+  const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const list = document.getElementById('participant-list');
+  const entries = Object.entries(data.participants || {});
+  if (entries.length === 0) { list.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><p>Nenhum participante ainda</p></div>'; return; }
+
+  const filtered = entries.filter(([pid, p]) => {
+    if (!p || !p.nums) return false;
+    const ms = !search || p.name?.toLowerCase().includes(search) || p.phone?.includes(search) || p.nums.some(nn => String(nn).includes(search));
+    const hasPaid = p.nums.some(nn => data.numbers[nn]?.paid);
+    const hasPend = p.nums.some(nn => data.numbers[nn] && !data.numbers[nn].paid);
+    const mf = currentFilter === 'all' || (currentFilter === 'paid' && hasPaid) || (currentFilter === 'pending' && hasPend);
+    return ms && mf;
+  }).sort((a,b) => (b[1].ts||0) - (a[1].ts||0));
+
+  if (filtered.length === 0) { list.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>Nenhum resultado</p></div>'; return; }
+
+  list.innerHTML = filtered.map(([pid, p]) => {
+    if (!p || !p.nums) return '';
+    const paidNums = p.nums.filter(nn => data.numbers[nn]?.paid);
+    const pendNums = p.nums.filter(nn => data.numbers[nn] && !data.numbers[nn].paid);
+    const numsStr = p.nums.map(nn => String(nn).padStart(3,'0')).join(', ');
+    const total = p.nums.length * 5;
+    const allPaid = paidNums.length === p.nums.length;
+    return `<div class="p-card">
+      <div class="p-header">
+        <div>
+          <div class="p-name">${p.name}</div>
+          <div class="p-contact">📱 ${p.phone}${p.pix ? ' · PIX: '+p.pix : ''}</div>
+          <div class="p-nums">Números: ${numsStr}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="badge ${allPaid?'paid':'pend'}">${paidNums.length}/${p.nums.length} pago${p.nums.length!==1?'s':''}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;font-weight:700">R$ ${total},00</div>
+        </div>
+      </div>
+      <div class="p-actions">
+        ${pendNums.length > 0 ? `<button class="btn-sm green" onclick="confirmAllPayments('${pid}')">✓ Confirmar todos</button>` : ''}
+        <button class="btn-sm red" onclick="deleteParticipant('${pid}')">Remover</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function confirmAllPayments(pid) {
+  const p = data.participants[pid];
+  if (!p) return;
+  p.nums.forEach(nn => { if (data.numbers[nn]) data.numbers[nn].paid = true; });
+  await saveToStorage();
+  buildGrid();
+  renderParticipants();
+  showToast('✅ Todos os pagamentos confirmados!');
+}
+
+async function deleteParticipant(pid) {
+  const p = data.participants[pid];
+  if (!p) return;
+  if (!confirm('Remover ' + p.name + ' e liberar seus números?')) return;
+  p.nums.forEach(nn => { delete data.numbers[nn]; });
+  delete data.participants[pid];
+  await saveToStorage();
+  buildGrid();
+  renderParticipants();
+  showToast('🗑️ Participante removido!');
+}
+
+// ========== MEUS NÚMEROS ==========
+function loadMyNumbers() {
+  const phone = normalizePhone(document.getElementById('my-phone-input').value);
+  buildGrid();
+  const content = document.getElementById('meus-content');
+  if (phone.length < 8) {
+    content.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>Informe seu WhatsApp para ver seus números</p></div>';
+    return;
+  }
+  const mine = Object.entries(data.participants || {}).filter(([,p]) => p.phone === phone);
+  if (mine.length === 0) {
+    content.innerHTML = '<div class="empty"><div class="empty-icon">😕</div><p>Nenhum número encontrado para este WhatsApp</p></div>';
+    return;
+  }
+  let html = '';
+  mine.forEach(([pid, p]) => {
+    const numsHTML = p.nums.map(nn => {
+      const paid = data.numbers[nn]?.paid;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee">
+        <span style="font-weight:800;font-size:15px">Número ${String(nn).padStart(3,'0')}</span>
+        <span class="badge ${paid?'paid':'pend'}">${paid?'Pago ✓':'Aguardando PIX'}</span>
+      </div>`;
+    }).join('');
+    const paid = p.nums.filter(nn => data.numbers[nn]?.paid).length;
+    html += `<div class="p-card">
+      <div class="p-name" style="margin-bottom:4px">${p.name}</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">${paid}/${p.nums.length} número${p.nums.length!==1?'s':''} pago${paid!==1?'s':''} · R$ ${paid*5},00 confirmado${paid!==1?'s':''}</div>
+      ${numsHTML}
+      ${paid < p.nums.length ? `<div style="margin-top:10px;background:#fff8dc;border-radius:8px;padding:10px;font-size:12px;color:#7a5a00;font-weight:700">⏳ Aguardando confirmação do PIX. Dúvidas? WhatsApp do organizador.</div>` : ''}
+    </div>`;
+  });
+  content.innerHTML = html;
+}
+
+// ========== SORTEAR ==========
+function updateEligibleCount() {
+  const eligible = Object.values(data.numbers || {}).filter(v => v.paid).length;
+  document.getElementById('eligible-count').textContent = eligible + ' número' + (eligible!==1?'s':'') + ' pago' + (eligible!==1?'s':'') + ' participam do sorteio';
+}
+
+function sortear() {
+  const eligible = Object.entries(data.numbers).filter(([,v]) => v.paid).map(([n]) => parseInt(n));
+  if (eligible.length === 0) { showToast('⚠️ Nenhum número pago para sortear!'); return; }
+  const btn = document.getElementById('btn-sortear');
+  btn.disabled = true;
+  btn.textContent = '⏳ SORTEANDO...';
+  document.getElementById('winner-area').innerHTML = '';
+
+  let count = 0;
+  const total = 35;
+  const el = document.getElementById('roulette-num');
+  let delay = 40;
+  let i = 0;
+
+  function tick() {
+    el.textContent = String(eligible[Math.floor(Math.random()*eligible.length)]).padStart(3,'0');
+    i++;
+    if (i >= total) {
+      const winner = eligible[Math.floor(Math.random()*eligible.length)];
+      el.textContent = String(winner).padStart(3,'0');
+      const pid = data.numbers[winner].pid;
+      const p = data.participants[pid];
+      document.getElementById('winner-area').innerHTML = `
+        <div class="winner-card">
+          <div class="trophy">🏆</div>
+          <h4>Número Sorteado</h4>
+          <div class="w-num">${String(winner).padStart(3,'0')}</div>
+          <div class="w-name">${p?.name || 'Participante'}</div>
+          <div class="w-contact">📱 ${p?.phone || ''}</div>
+          <div style="margin-top:12px;font-size:13px;color:var(--text-muted);font-weight:700">🥋 Prêmio: R$ 250,00</div>
+        </div>
+      `;
+      btn.disabled = false;
+      btn.textContent = '🎯 SORTEAR NOVAMENTE';
+      return;
+    }
+    if (i > total * 0.6) delay = 40 + (i - total*0.6) * 8;
+    setTimeout(tick, delay);
+  }
+  tick();
+}
+
+// ========== HELPERS ==========
+function normalizePhone(p) {
+  return p.replace(/\D/g,'');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderParticipants();
+}
+
+function showScreen(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'participantes') renderParticipants();
+  if (name === 'sortear') updateEligibleCount();
+  if (name === 'meus') loadMyNumbers();
+  if (name === 'numeros') buildGrid();
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function copyPix() {
+  navigator.clipboard.writeText('matheusnaofoi@gmail.com').then(() => showToast('✅ Chave PIX copiada!')).catch(() => showToast('matheusnaofoi@gmail.com'));
+}
+
+init();
+</script>
+</body>
+</html>
